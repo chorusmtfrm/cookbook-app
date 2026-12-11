@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#1B2129"/>
+      <stop offset="65%" stop-color="#101418"/>
+      <stop offset="100%" stop-color="#0A0D10"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E8431A"/>
+      <stop offset="55%" stop-color="#FF7A1A"/>
+      <stop offset="100%" stop-color="#FFC42E"/>
+    </linearGradient>
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#FFC42E"/>
+      <stop offset="55%" stop-color="#FF7A1A"/>
+      <stop offset="100%" stop-color="#E8431A"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4F7FA"/>
+      <stop offset="100%" stop-color="#C9D4DF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Matte dark obsidian base -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Subtle outer track ring (same geometry as workout app) -->
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#262E38" stroke-width="6.5"/>
+
+  <!-- Glowing top-right progress arc -->
+  <path d="M 142 112 A 184 184 0 0 1 414 162" fill="none" stroke="url(#arcGrad)" stroke-width="7.5" stroke-linecap="round"/>
+
+  <!-- Center tilted geometric skillet + flame (matching dumbbell tilt & weight) -->
+  <g transform="translate(256, 268) rotate(-18)">
+    <!-- Crisp stylized flame rising cleanly above pan -->
+    <path d="M -24 -42
+             C -24 -76, 6 -94, 1 -124
+             C 28 -104, 44 -74, 34 -42
+             C 28 -24, 12 -18, 4 -18
+             C -12 -18, -24 -28, -24 -42 Z"
+          fill="url(#accent)"/>
+    <!-- Inner bright flame core cutout -->
+    <path d="M -2 -34
+             C -2 -52, 12 -60, 11 -76
+             C 22 -64, 24 -46, 17 -34
+             C 13 -26, 6 -24, 3 -24
+             C -1 -24, -2 -29, -2 -34 Z"
+          fill="#13181E"/>
+
+    <!-- Sleek silver-white skillet handle (extends right-upward like dumbbell bar) -->
+    <rect x="48" y="-8" width="104" height="26" rx="13" fill="url(#metal)"/>
+    <!-- Handle hanging hole -->
+    <circle cx="134" cy="5" r="5.5" fill="#12171D"/>
+
+    <!-- Bold rounded deep skillet pan body -->
+    <path d="M -126 -14
+             L 56 -14
+             C 66 -14, 72 -6, 70 4
+             L 62 42
+             C 56 66, 36 80, 10 80
+             L -80 80
+             C -106 80, -126 66, -132 42
+             L -140 4
+             C -142 -6, -136 -14, -126 -14 Z"
+          fill="url(#accent)"/>
+
+    <!-- Subtle sleek metallic rim highlight bar -->
+    <rect x="-128" y="-14" width="186" height="12" rx="6" fill="url(#metal)" opacity="0.92"/>
+  </g>
+</svg>

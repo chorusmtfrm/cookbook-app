@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Рецепты">
+  <title>Мои рецепты: Cook Mode</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #EFF1ED;
+      --bg-sheet: #FFFFFF;
+      --bg-surface: #F3F4F1;
+      --bg-surface-hover: #E9ECE7;
+      --border: #E2E5DF;
+      --border-strong: #CDD2C9;
+
+      --ink: #131518;
+      --ink-muted: #525860;
+
+      --accent: #C43118;
+      --accent-hover: #A52611;
+      --accent-soft: #FDF0ED;
+
+      --ok-bg: #EBF7F0;
+      --ok-border: #1C8249;
+      --ok-ink: #135932;
+
+      --fire-high-bg: #FEECE8;
+      --fire-high-ink: #B32614;
+      --fire-med-bg: #FEF4DB;
+      --fire-med-ink: #924E00;
+      --fire-low-bg: #EBF3FB;
+      --fire-low-ink: #1B548A;
+      --fire-none-bg: #EFF1ED;
+      --fire-none-ink: #474D56;
+
+      --text-h1: clamp(1.5rem, 6.2vw, 1.875rem);
+      --text-lg: 1.25rem;
+      --text-body: 1.0625rem;
+      --text-sm: 0.875rem;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg-outer);
+      display: flex;
+      justify-content: center;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      background: var(--bg-sheet);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+      .app {
+        min-height: calc(100dvh - 32px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: clip;
+        box-shadow: 0 12px 32px rgba(19, 21, 24, 0.06);
+      }
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 100%;
+    }
+
+    .screen.is-active {
+      display: flex;
+    }
+
+    /* ================= SCREEN 0: CATALOG ================= */
+    .catalog-header {
+      padding: 18px 18px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .catalog-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .catalog-brand {
+      min-width: 0;
+    }
+
+    .catalog-title {
+      margin: 0;
+      font-size: var(--text-h1);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .catalog-sub {
+      margin: 3px 0 0;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .catalog-filter-wrap {
+      padding: 2px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .catalog-list {
+      padding: 14px 18px calc(28px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .recipe-card {
+      width: 100%;
+      border: 0;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 160ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .recipe-card:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .recipe-card:active {
+      transform: scale(0.99);
+    }
+
+    .recipe-card__photo {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      border-radius: var(--radius);
+      object-fit: cover;
+      display: block;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .recipe-card__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .recipe-card__title {
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .recipe-card__tag {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .recipe-card__meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .recipe-card__meta {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .recipe-card__progress {
+      font-size: var(--text-sm);
+      font-weight: 800;
+      color: var(--ok-ink);
+      background: var(--ok-bg);
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ================= SHARED TOPBAR & CONTROLS ================= */
+    .top-nav {
+      padding: 12px 18px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-link {
+      border: 0;
+      background: transparent;
+      padding: 6px 8px 6px 0;
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+    }
+
+    .segmented__btn {
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.25;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .segmented__btn[aria-checked="true"] {
+      background: var(--bg-sheet);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(19, 21, 24, 0.1);
+    }
+
+    /* ================= SCREEN 1: INGREDIENTS ================= */
+    .header-dish {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 18px 14px;
+    }
+
+    .header-dish__text {
+      min-width: 0;
+    }
+
+    .dish-title {
+      margin: 0;
+      font-size: var(--text-h1);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .dish-sub {
+      margin: 4px 0 0;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .dish-thumb {
+      width: 90px;
+      height: 60px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .controls-wrap {
+      padding: 0 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group[hidden] {
+      display: none;
+    }
+
+    .control-label {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .content-scroll {
+      flex: 1;
+      padding: 16px 18px 104px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .text-action {
+      border: 0;
+      background: transparent;
+      padding: 4px 0;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .text-action[hidden] {
+      display: none;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .check-row {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .check-row--divider {
+      border-top: 2px solid var(--border-strong);
+      margin-top: 4px;
+    }
+
+    .check-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 2px;
+      text-align: left;
+      transition: opacity 180ms var(--ease);
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-sheet);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+
+    .check-name {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .check-qty {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .check-qty__main {
+      font-size: var(--text-lg);
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .check-qty__sub {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .check-row.is-checked .check-btn {
+      opacity: 0.45;
+    }
+
+    .check-row.is-checked .check-box {
+      background: var(--ok-border);
+      border-color: var(--ok-border);
+    }
+
+    .check-row.is-checked .check-name,
+    .check-row.is-checked .check-qty__main,
+    .check-row.is-checked .check-qty__sub {
+      text-decoration: line-through;
+    }
+
+    .accordions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.guide {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 0 14px;
+    }
+
+    details.guide summary {
+      list-style: none;
+      padding: 14px 0;
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    details.guide summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.guide summary::after {
+      content: "+";
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    details.guide[open] summary::after {
+      content: "−";
+    }
+
+    .guide-body {
+      padding: 0 0 14px;
+      border-top: 1px solid var(--border);
+      font-size: var(--text-body);
+      color: var(--ink);
+    }
+
+    .guide-group {
+      margin-top: 12px;
+    }
+
+    .guide-heading {
+      margin: 0 0 6px;
+      font-size: var(--text-sm);
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .guide-heading--bad {
+      color: var(--fire-high-ink);
+    }
+
+    .guide-heading--good {
+      color: var(--ok-ink);
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: var(--text-sm);
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    /* Sticky Bottom Bar */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      padding: 12px 18px calc(12px + var(--safe-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    @media (min-width: 480px) {
+      .sticky-bar {
+        position: sticky;
+        left: auto;
+        transform: none;
+      }
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 56px;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: var(--text-lg);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      padding: 14px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 160ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary--done {
+      background: var(--ok-border);
+    }
+
+    .btn-primary--done:hover {
+      background: var(--ok-ink);
+    }
+
+    .btn-secondary {
+      min-height: 56px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: var(--text-body);
+      font-weight: 700;
+      padding: 14px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease), transform 140ms var(--ease), opacity 160ms var(--ease);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-surface-hover);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    /* ================= SCREEN 2: COOK MODE ================= */
+    .cook-topbar {
+      padding: 12px 18px 10px;
+      background: var(--bg-sheet);
+    }
+
+    .cook-topbar__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .step-counter {
+      font-size: var(--text-sm);
+      font-weight: 800;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-surface);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 220ms var(--ease);
+    }
+
+    .bg-timer-bar {
+      margin: 10px 18px 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+      width: calc(100% - 36px);
+      text-align: left;
+    }
+
+    .bg-timer-bar[hidden] {
+      display: none;
+    }
+
+    .bg-timer-bar.is-finished {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .bg-timer-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+    }
+
+    .cook-stage {
+      flex: 1;
+      padding: 18px 18px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: var(--text-h1);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+    }
+
+    .fire-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: var(--text-sm);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .fire-badge--high {
+      background: var(--fire-high-bg);
+      color: var(--fire-high-ink);
+    }
+
+    .fire-badge--medium {
+      background: var(--fire-med-bg);
+      color: var(--fire-med-ink);
+    }
+
+    .fire-badge--low {
+      background: var(--fire-low-bg);
+      color: var(--fire-low-ink);
+    }
+
+    .fire-badge--none {
+      background: var(--fire-none-bg);
+      color: var(--fire-none-ink);
+    }
+
+    .step-actions {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-action {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-text {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    /* Timer Block */
+    .timer-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color 200ms var(--ease);
+    }
+
+    .timer-box[hidden] {
+      display: none;
+    }
+
+    .timer-box.is-done {
+      background: var(--ok-bg);
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-size: clamp(3rem, 14vw, 3.75rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .timer-box.is-done .timer-display {
+      color: var(--ok-ink);
+    }
+
+    .timer-status {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: right;
+    }
+
+    .timer-box.is-done .timer-status {
+      color: var(--ok-ink);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 240ms linear;
+    }
+
+    .timer-box.is-done .timer-fill {
+      background: var(--ok-border);
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .timer-btn {
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-sheet);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      padding: 10px 6px;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .timer-btn:active {
+      transform: scale(0.97);
+    }
+
+    .timer-btn--main {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+      font-size: var(--text-body);
+    }
+
+    .timer-btn--main.is-running {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .timer-note {
+      margin: 0;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Verification Block */
+    .verify-box {
+      background: var(--ok-bg);
+      border-left: 4px solid var(--ok-border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 14px 14px;
+      color: var(--ok-ink);
+      font-size: var(--text-body);
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    .verify-prefix {
+      font-weight: 800;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+    }
+
+    /* ================= SCREEN 3: DONE ================= */
+    .done-stage {
+      flex: 1;
+      padding: 20px 18px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .done-photo {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      border-radius: var(--radius);
+      display: block;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .done-title {
+      margin: 0;
+      font-size: var(--text-h1);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .done-tip {
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .done-store {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: var(--text-body);
+      font-weight: 500;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .done-store strong {
+      color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+
+    <!-- SCREEN 0: CATALOG -->
+    <section class="screen is-active" id="screen-catalog" aria-label="Мои рецепты">
+      <header class="catalog-header">
+        <img
+          class="catalog-logo"
+          src="./icon-192.png"
+          alt="Логотип Мои рецепты"
+          width="36"
+          height="36"
+          onerror="this.style.display='none'"
+        >
+        <div class="catalog-brand">
+          <h1 class="catalog-title">Мои рецепты</h1>
+          <p class="catalog-sub">0% чеснока · имбиря · грибов · соды</p>
+        </div>
+      </header>
+
+      <div class="catalog-filter-wrap">
+        <div class="segmented" role="radiogroup" aria-label="Фильтр рецептов" id="catalog-filter">
+          <button type="button" class="segmented__btn" role="radio" data-filter="all" aria-checked="true">
+            Все (5)
+          </button>
+          <button type="button" class="segmented__btn" role="radio" data-filter="rice" aria-checked="false">
+            С рисом
+          </button>
+          <button type="button" class="segmented__btn" role="radio" data-filter="pasta" aria-checked="false">
+            С пастой
+          </button>
+        </div>
+      </div>
+
+      <div class="catalog-list" id="catalog-list"></div>
+    </section>
+
+    <!-- SCREEN 1: INGREDIENTS -->
+    <section class="screen" id="screen-ingredients" aria-label="Продукты">
+      <div class="top-nav">
+        <button type="button" class="back-link" id="btn-to-catalog">← Все рецепты</button>
+      </div>
+
+      <header class="header-dish">
+        <div class="header-dish__text">
+          <h1 class="dish-title" id="dish-title">Курица Терияки</h1>
+          <p class="dish-sub" id="dish-sub">С перцем, луком и рисом Жасмин</p>
+        </div>
+        <img
+          class="dish-thumb"
+          id="dish-thumb"
+          src="./img/teriyaki.jpg"
+          alt=""
+          width="90"
+          height="60"
+        >
+      </header>
+
+      <div class="controls-wrap">
+        <div class="control-group">
+          <span class="control-label" id="lbl-portion">Порция</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="lbl-portion" id="portion-toggle"></div>
+        </div>
+
+        <div class="control-group" id="sauce-group" hidden>
+          <span class="control-label" id="lbl-sauce">Соус Терияки (0% чеснока и имбиря)</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="lbl-sauce" id="sauce-toggle">
+            <button type="button" class="segmented__btn" role="radio" data-sauce="thick" aria-checked="true">
+              Густой
+            </button>
+            <button type="button" class="segmented__btn" role="radio" data-sauce="thin" aria-checked="false">
+              Жидкий
+            </button>
+            <button type="button" class="segmented__btn" role="radio" data-sauce="homemade" aria-checked="false">
+              Домашний
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-scroll">
+        <div class="section-head">
+          <h2 class="section-title">Продукты</h2>
+          <button type="button" class="text-action" id="btn-reset-checks" hidden>Сбросить отметки</button>
+        </div>
+
+        <ul class="checklist" id="ingredients-list"></ul>
+        <div class="accordions" id="guides-list"></div>
+      </div>
+
+      <div class="sticky-bar">
+        <button type="button" class="btn-primary" id="btn-start-cook">
+          Начать готовить →
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: COOK MODE (1 SCREEN = 1 STEP) -->
+    <section class="screen" id="screen-cook" aria-label="Готовим">
+      <header class="cook-topbar">
+        <div class="cook-topbar__row">
+          <button type="button" class="back-link" id="btn-to-ingredients">← Продукты</button>
+          <span class="step-counter" id="step-counter">Шаг 1 из 6</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill" style="width: 16.66%"></div>
+        </div>
+      </header>
+
+      <button type="button" class="bg-timer-bar" id="bg-timer-bar" hidden>
+        <span id="bg-timer-label">⏱ Шаг 1</span>
+        <span class="bg-timer-time" id="bg-timer-time">12:00</span>
+      </button>
+
+      <div class="cook-stage">
+        <div class="step-head">
+          <h1 class="step-title" id="step-title"></h1>
+          <span class="fire-badge fire-badge--low" id="step-fire"></span>
+        </div>
+
+        <ol class="step-actions" id="step-actions"></ol>
+
+        <div class="timer-box" id="timer-box" hidden>
+          <div class="timer-top">
+            <div class="timer-display" id="timer-display" aria-live="off">00:00</div>
+            <div class="timer-status" id="timer-status">Готов к запуску</div>
+          </div>
+          <div class="timer-track" aria-hidden="true">
+            <div class="timer-fill" id="timer-fill" style="width: 100%"></div>
+          </div>
+          <div class="timer-controls">
+            <button type="button" class="timer-btn timer-btn--main" id="btn-timer-toggle">Старт</button>
+            <button type="button" class="timer-btn" id="btn-timer-plus">+1 мин</button>
+            <button type="button" class="timer-btn" id="btn-timer-reset">Сброс</button>
+          </div>
+          <p class="timer-note" id="timer-note" hidden></p>
+        </div>
+
+        <div class="verify-box" id="step-verify">
+          <span class="verify-prefix">✓ Проверка:</span> <span id="step-verify-text"></span>
+        </div>
+      </div>
+
+      <div class="sticky-bar">
+        <div class="nav-grid">
+          <button type="button" class="btn-secondary" id="btn-prev-step">← Назад</button>
+          <button type="button" class="btn-primary" id="btn-next-step">Дальше →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: DONE -->
+    <section class="screen" id="screen-done" aria-label="Готово">
+      <div class="done-stage">
+        <img
+          class="done-photo"
+          id="done-photo"
+          src="./img/teriyaki.jpg"
+          alt=""
+          width="900"
+          height="600"
+        >
+        <h1 class="done-title">Готово! Приятного аппетита</h1>
+        <p class="done-tip" id="done-tip"></p>
+        <div class="done-store" id="done-store"></div>
+      </div>
+
+      <div class="sticky-bar">
+        <div class="nav-grid">
+          <button type="button" class="btn-secondary" id="btn-done-catalog">← Все рецепты</button>
+          <button type="button" class="btn-primary" id="btn-restart">Заново</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'my_cookbook_v1';
+
+      const FIRE_META = {
+        high: { label: '🔥 Сильный огонь', cls: 'fire-badge--high' },
+        medium: { label: '🔥 Средний огонь', cls: 'fire-badge--medium' },
+        low: { label: '🔥 Слабый огонь', cls: 'fire-badge--low' },
+        none: { label: 'Без огня', cls: 'fire-badge--none' }
+      };
+
+      const RECIPES = [
+        /* ==================== 1. TERIYAKI ==================== */
+        {
+          id: 'teriyaki',
+          category: 'rice',
+          tag: 'Новинка',
+          title: 'Курица Терияки',
+          subtitle: 'С перцем, луком и рисом Жасмин',
+          meta: '~30 мин · 4–5 порц. · Рис',
+          photo: './img/teriyaki.jpg',
+          portionLabel: 'Порция курицы',
+          portions: [
+            { value: 400, label: '400 г (1 пачка)' },
+            { value: 800, label: '800 г (2 пачки)' }
+          ],
+          defaultPortion: 800,
+          hasSauceToggle: true,
+          defaultSauce: 'thick',
+          getIngredients: (portion, sauce) => {
+            const base = [
+              { id: 'chicken', name: 'Куриное филе «Первая Свежесть»', qty: { 400: '400 г', 800: '800 г' } },
+              { id: 'rice', name: 'Рис Жасмин (шкала воды)', qty: { 400: '200 мл', 800: '400 мл' } },
+              { id: 'water', name: 'Вода для риса (шкала воды)', qty: { 400: '300 мл', 800: '600 мл' } },
+              { id: 'pepper', name: 'Сладкий болгарский перец', qty: { 400: '1 крупный', 800: '2 крупных' } },
+              { id: 'onion', name: 'Репчатый лук', qty: { 400: '1 средний', 800: '2 средних' } },
+              { id: 'oil', name: 'Растительное масло', qty: { 400: '2 ст. л.', 800: '3 ст. л.' } },
+              { id: 'salt', name: 'Соль (только в рис)', qty: { 400: '¼ ч. л.', 800: '½ ч. л.' } }
+            ];
+            const sauceMap = {
+              thick: [
+                {
+                  id: 'sauce_thick',
+                  name: 'Густой терияки (чистый)',
+                  qty: { 400: { main: '5 ст. л.', sub: '75 мл' }, 800: { main: '10 ст. л.', sub: '150 мл' } }
+                }
+              ],
+              thin: [
+                {
+                  id: 'sauce_thin',
+                  name: 'Жидкий терияки (чистый)',
+                  qty: { 400: { main: '6 ст. л.', sub: '90 мл' }, 800: { main: '12 ст. л.', sub: '180 мл' } }
+                },
+                { id: 'starch_thin', name: 'Кукурузный крахмал «С.Пудовъ»', qty: { 400: '½ ч. л.', 800: '1 ч. л.' } },
+                { id: 'water_thin', name: 'Холодная вода (для крахмала)', qty: { 400: '1 ст. л.', 800: '2 ст. л.' } }
+              ],
+              homemade: [
+                {
+                  id: 'soy_home',
+                  name: 'Соевый соус «Самокат»',
+                  qty: { 400: { main: '4 ст. л.', sub: '60 мл' }, 800: { main: '8 ст. л.', sub: '120 мл' } }
+                },
+                {
+                  id: 'water_home',
+                  name: 'Холодная вода',
+                  qty: { 400: { main: '3 ст. л.', sub: '45 мл' }, 800: { main: '6 ст. л.', sub: '90 мл' } }
+                },
+                {
+                  id: 'honey_home',
+                  name: 'Акациевый мёд (или сахар)',
+                  qty: { 400: { main: '2 ст. л.', sub: '40 г' }, 800: { main: '4 ст. л.', sub: '80 г' } }
+                },
+                { id: 'vinegar_home', name: 'Яблочный уксус 6%', qty: { 400: '1 ч. л.', 800: '2 ч. л.' } },
+                { id: 'starch_home', name: 'Кукурузный крахмал «С.Пудовъ»', qty: { 400: '1 ч. л.', 800: '2 ч. л.' } }
+              ]
+            };
+            const sItems = sauceMap[sauce] || sauceMap.thick;
+            return [
+              ...base.map((item) => ({ id: item.id, name: item.name, qty: item.qty[portion], divider: false })),
+              ...sItems.map((item, idx) => ({ id: item.id, name: item.name, qty: item.qty[portion], divider: idx === 0 }))
+            ];
+          },
+          guides: [
+            {
+              title: 'Какой терияки купить? (без чеснока и имбиря)',
+              groups: [
+                {
+                  heading: 'Густые чистые (глазурь)',
+                  tone: 'good',
+                  items: [
+                    '<strong>Pearl River Bridge «Терияки для глазировки»</strong> (200 мл / 1,8 л; Ozon, WB, Korshop): самый надёжный.',
+                    '<strong>Takemura «Терияки»</strong> (Перекрёсток, Ozon, Korshop) и <strong>Genso «Терияки»</strong> (Ozon, METRO): сверь контрэтикетку партии.',
+                    '<strong>Daisho «Терияки густой»</strong> (Ozon, Korfood): без чеснока/имбиря, в части партий чуть острее.',
+                    '<strong>Exotic Food «Терияки»</strong> (200 мл; Ozon, WB партиями).'
+                  ]
+                },
+                {
+                  heading: 'Жидкие чистые (маринад)',
+                  tone: 'good',
+                  items: [
+                    '<strong>Pearl River Bridge «Терияки»</strong> (200 мл; Ozon, Korshop, Красный Дракон): добавляем крахмал + воду (уже в списке).',
+                    '<strong>Marukin «Терияки»</strong> (азиатские лавки): сверяй партию на имбирь.',
+                    'Нет PRB на полке: включай режим <strong>«Домашний» (1 мин)</strong> на соевом «Самокат».'
+                  ]
+                },
+                {
+                  heading: 'НЕ брать (чеснок, имбирь или ароматизаторы)',
+                  tone: 'bad',
+                  items: [
+                    '<strong>Самокат Терияки (275 г)</strong>: ароматизаторы имбиря и чеснока.',
+                    '<strong>Kikkoman (все виды в РФ)</strong>: чеснок, имбирь или экстракты специй.',
+                    '<strong>Sen Soy, Tamaki, ВкусВилл (оба), Из Лавки, SanBonsai, Mivimex, Kühne, Lee Kum Kee, Mr. Ho, Yamasa, Katana, Blue Dragon, Ottogi, CJ Beksul, Amoy, Костровок</strong>.',
+                    '<strong>Heinz, Махеевъ, Astoria, Чим-Чим, Кухмастер, Midori, Otafuku, Santa Maria, Маркет Перекрёсток</strong>.'
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Хранение и разогрев завтра',
+              groups: [
+                {
+                  items: [
+                    'Храни рис и курицу в <strong>разных контейнерах</strong> в холодильнике (до 2–3 дней).',
+                    'Перед разогревом сбрызни рис <strong>1 ст. л. воды</strong> и накрой крышкой в СВЧ: станет как свежий.',
+                    'Курицу грей 1–1,5 мин отдельно, затем соединяй в тарелке.'
+                  ]
+                }
+              ]
+            }
+          ],
+          steps: [
+            {
+              id: 0,
+              shortLabel: 'Рис',
+              title: 'Ставим рис Жасмин',
+              fire: 'low',
+              getTimerSeconds: () => 720,
+              getActions: (portion) => [
+                'Промой рис 3 раза и слей воду.',
+                portion === 400
+                  ? 'Залей 300 мл воды, посоли и вскипяти.'
+                  : 'Залей 600 мл воды, посоли и вскипяти.',
+                'Убавь на минимум, накрой крышкой на 12 мин.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Вода впиталась: выключи газ, крышку не открывай.'
+            },
+            {
+              id: 1,
+              shortLabel: 'Нарезка',
+              title: 'Нарезка и соус',
+              fire: 'none',
+              getTimerSeconds: () => null,
+              getActions: (portion, sauce) => {
+                let sauceLine = '';
+                if (sauce === 'thick') {
+                  sauceLine = portion === 400
+                    ? 'Отмерь 5 ст. л. соуса в кружку.'
+                    : 'Отмерь 10 ст. л. соуса в кружку.';
+                } else if (sauce === 'thin') {
+                  sauceLine = 'Размешай крахмал в холодной воде, влей соус.';
+                } else {
+                  sauceLine = 'Смешай соевый, воду, мёд, уксус и крахмал.';
+                }
+                return [
+                  'Нарежь перец и лук крупно по 3 см.',
+                  'Промокни курицу; нарежь по 3 см (кубики не режь).',
+                  sauceLine
+                ];
+              },
+              getTimerNote: () => '',
+              verify: 'Курица сухая, овощи крупные, соус под рукой.'
+            },
+            {
+              id: 2,
+              shortLabel: 'Курица',
+              title: 'Жарим курицу',
+              fire: 'high',
+              getTimerSeconds: () => 360,
+              getActions: (portion) => portion === 400
+                ? [
+                    'Разогрей 1 ст. л. масла, выложи курицу.',
+                    'Не мешай 3 минуты до румяной корочки.',
+                    'Переверни кусочки и дожарь ещё 3 минуты.'
+                  ]
+                : [
+                    'Разогрей 1 ст. л. масла, выложи половину курицы.',
+                    'Жарь 6 мин с переворотом, сними на тарелку.',
+                    'Влей 1 ст. л. масла, повтори со второй половиной.'
+                  ],
+              getTimerNote: (portion) => portion === 800
+                ? 'Таймер на 1 заход (6 мин). Для второй половины нажми «Сброс» и «Старт».'
+                : '',
+              verify: 'Кусочки румяные, на дне нет «супа» из сока.'
+            },
+            {
+              id: 3,
+              shortLabel: 'Тест',
+              title: 'Тест разрезом ДО соуса',
+              fire: 'low',
+              getTimerSeconds: () => null,
+              getActions: (portion) => portion === 400
+                ? [
+                    'Убавь огонь, достань самый толстый кусок.',
+                    'Разрежь пополам: розовый центр, дожарь 2 мин.',
+                    'Белый внутри: переложи всю курицу на тарелку.'
+                  ]
+                : [
+                    'Убавь огонь, разрежь толстый кусок второй партии.',
+                    'Виден розовый центр: дожарь ещё 2 минуты.',
+                    'Белый внутри: переложи к первой на тарелку.'
+                  ],
+              getTimerNote: () => '',
+              verify: 'Мясо внутри полностью белое, сок прозрачный.'
+            },
+            {
+              id: 4,
+              shortLabel: 'Овощи',
+              title: 'Хрустящие овощи',
+              fire: 'high',
+              getTimerSeconds: () => 180,
+              getActions: () => [
+                'Влей 1 ст. л. масла в ту же сковороду.',
+                'Закинь перец и лук на сильный огонь.',
+                'Жарь 3 минуты, постоянно помешивая лопаткой.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Края чуть подрумянились, перец и лук хрустят.'
+            },
+            {
+              id: 5,
+              shortLabel: 'Глазурь',
+              title: 'Глянцевая глазурь',
+              fire: 'medium',
+              getTimerSeconds: () => 120,
+              getActions: (_portion, sauce) => {
+                const pourLine = sauce === 'thick'
+                  ? 'Влей соус, аккуратно перемешай на среднем огне.'
+                  : sauce === 'thin'
+                    ? 'Взболтай соус с крахмалом и влей внутрь.'
+                    : 'Ещё раз перемешай кружку и влей соус.';
+                const finishLine = sauce === 'thick'
+                  ? 'Прогрей 2 минуты до зеркального глянца.'
+                  : 'Помешивай 2 минуты, пока соус не загустеет.';
+                return [
+                  'Верни всю курицу с соком к овощам.',
+                  pourLine,
+                  finishLine
+                ];
+              },
+              getTimerNote: () => '',
+              verify: 'Соус заблестел на кусочках, рис дошёл под крышкой.'
+            }
+          ],
+          doneTip: 'Взрыхли рис вилкой, выложи сбоку, а рядом положи курицу с овощами. Не смешивай всё в кастрюле.',
+          doneStorage: '<strong>На завтра:</strong> храни рис и курицу в разных контейнерах (до 2–3 дней). Перед СВЧ сбрызни рис 1 ст. л. воды под крышкой, а курицу грей отдельно 1–1,5 мин.'
+        },
+
+        /* ==================== 2. CARBONARA ==================== */
+        {
+          id: 'carbonara',
+          category: 'pasta',
+          tag: 'Хит 10/10',
+          title: 'Сливочная курица «Карбонара»',
+          subtitle: 'С хрустящим беконом, пармезаном и фузилли',
+          meta: '~35 мин · 4–5 порц. · Паста',
+          photo: './img/carbonara.jpg',
+          portionLabel: 'Порция курицы',
+          portions: [
+            { value: 400, label: '400 г (1 пачка)' },
+            { value: 800, label: '800 г (2 пачки)' }
+          ],
+          defaultPortion: 800,
+          hasSauceToggle: false,
+          defaultSauce: null,
+          getIngredients: (portion) => [
+            { id: 'chicken', name: 'Курица «Первая Свежесть»', qty: { 400: '400 г', 800: '800 г' } },
+            { id: 'bacon', name: 'Бекон Велком «Двойное Копчение»', qty: { 400: { main: '75 г', sub: '½ пачки' }, 800: { main: '150 г', sub: '1 пачка' } } },
+            { id: 'cream', name: 'Сливки 20%', qty: { 400: '200 мл', 800: { main: '400 мл', sub: '2×200 мл' } } },
+            { id: 'parmesan', name: 'Пармезан Natura 40% (натереть)', qty: { 400: '45 г', 800: '90 г' } },
+            { id: 'fusilli', name: 'Паста фузилли (сухие)', qty: { 400: '180 г', 800: '350 г' } },
+            { id: 'onion', name: 'Репчатый лук', qty: { 400: '½ шт', 800: '1 небольшая' } },
+            { id: 'starch', name: 'Кукурузный крахмал «С.Пудовъ»', qty: { 400: '½ ч. л.', 800: '1 ч. л.' } },
+            { id: 'butter', name: 'Сливочное масло (в пасту)', qty: { 400: '10 г', 800: '20 г' } },
+            { id: 'spices', name: 'Чёрный перец + лавровый лист', qty: { 400: { main: '½ ч. л.', sub: '+ ½ листа' }, 800: { main: '1 ч. л.', sub: '+ 1 лист' } } },
+            { id: 'salt', name: 'Соль (в курицу + в пасту)', qty: { 400: { main: '½ ч. л.', sub: '+ 1 ст. л.' }, 800: { main: '¾ ч. л.', sub: '+ 1 ст. л.' } } }
+          ].map((item) => ({ id: item.id, name: item.name, qty: item.qty[portion], divider: false })),
+          guides: [
+            {
+              title: 'Нюанс с постным беконом',
+              groups: [
+                {
+                  items: [
+                    'Если бекон Велком попался постным и на дне мало жира, добавь <strong>1 ст. л.</strong> растительного масла перед жаркой курицы и <strong>1 ч. л.</strong> масла перед луком.',
+                    'Бекон в конце дели <strong>50/50</strong>: половину в соус, половину сверху на хруст.'
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Хранение и разогрев',
+              groups: [
+                {
+                  items: [
+                    'Храни пасту и сливочную курицу в <strong>разных контейнерах</strong> (до 2 дней).',
+                    'При разогреве курицы добавь <strong>1–2 ст. л.</strong> воды или сливок и грей по 30 сек с помешиванием (не кипяти!).'
+                  ]
+                }
+              ]
+            }
+          ],
+          steps: [
+            {
+              id: 0,
+              shortLabel: 'Бекон',
+              title: 'Бекон: холодный старт',
+              fire: 'low',
+              getTimerSeconds: (portion) => portion === 400 ? 390 : 480,
+              getActions: () => [
+                'Нарежь бекон полосками 1 см на холодную сковороду.',
+                'Томи на тихом огне до янтарного цвета.',
+                'Сними на салфетку и раздели бекон 50/50.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Бекон цвета жареного ореха, без чёрных пятен.'
+            },
+            {
+              id: 1,
+              shortLabel: 'Курица',
+              title: 'Курица и вода под пасту',
+              fire: 'high',
+              getTimerSeconds: () => 360,
+              getActions: (portion) => [
+                portion === 400
+                  ? 'Посоли, поперчи курицу, обжарь 6 мин до корочки.'
+                  : 'Посоли, поперчи курицу; жарь в 2 захода по 6 мин.',
+                'Параллельно поставь кастрюлю с подсоленной водой.',
+                'Если после бекона сухо, добавь 1 ст. л. масла.'
+              ],
+              getTimerNote: (portion) => portion === 800
+                ? 'Таймер на 1 заход (6 мин). Для второй половины нажми «Сброс» и «Старт».'
+                : '',
+              verify: 'Кусочки румяные, на дне нет «супа» из сока.'
+            },
+            {
+              id: 2,
+              shortLabel: 'Паста',
+              title: 'Тест разрезом и старт пасты',
+              fire: 'medium',
+              getTimerSeconds: () => 480,
+              getActions: () => [
+                'Разрежь самый толстый кусок курицы до соуса.',
+                'Белый внутри: сними всю курицу на тарелку.',
+                'Закинь фузилли в кипящую воду на 8 мин.'
+              ],
+              getTimerNote: () => 'Таймер на варку фузилли (8 мин). Пока варятся, переходи к шагу 4.',
+              verify: 'Мясо внутри 100% белое, сок прозрачный.'
+            },
+            {
+              id: 3,
+              shortLabel: 'Сливки',
+              title: 'Лук и сливки с лавром',
+              fire: 'low',
+              getTimerSeconds: () => 300,
+              getActions: (portion) => [
+                'На 1 ч. л. жира или масла обжарь лук 3 мин.',
+                portion === 400
+                  ? 'Влей 170 мл сливок, лавр, перец (30 мл оставь).'
+                  : 'Влей 355 мл сливок, лавр, перец (45 мл оставь).',
+                'Прогрей 1,5 мин на тихом огне, не кипяти.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Сливки парят, но не кипят пузырями.'
+            },
+            {
+              id: 4,
+              shortLabel: 'Сыр',
+              title: 'Загущение и сыр (огонь ВЫКЛ)',
+              fire: 'low',
+              getTimerSeconds: () => 120,
+              getActions: (portion) => [
+                'Размешай крахмал в остатке сливок, влей, мешай 2 мин.',
+                'Вынь лавровый лист и ВЫКЛЮЧИ газ полностью.',
+                portion === 400
+                  ? 'Подожди 20 сек и вмешай 35 г пармезана.'
+                  : 'Подожди 20 сек и вмешай 70 г пармезана.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Соус гладкий и шёлковый, без комков сыра.'
+            },
+            {
+              id: 5,
+              shortLabel: 'Сборка',
+              title: 'Сборка 50/50 и подача',
+              fire: 'low',
+              getTimerSeconds: () => 90,
+              getActions: () => [
+                'Верни курицу с соком и половину бекона в соус.',
+                'Прогрей на минимуме 1,5 мин без кипения.',
+                'Слей фузилли, заправь маслом и подавай раздельно.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Попробуй соус; посыпь сверху остатком бекона и сыра.'
+            }
+          ],
+          doneTip: 'Выложи фузилли со сливочным маслом рядом с курицей, посыпь второй половиной бекона и остатком пармезана.',
+          doneStorage: '<strong>На завтра:</strong> храни пасту и сливочную курицу в разных контейнерах (до 2 дней). При разогреве добавь 1–2 ст. л. воды или сливок и грей по 30 сек без кипения.'
+        },
+
+        /* ==================== 3. HONEY BUTTER ==================== */
+        {
+          id: 'honey_butter',
+          category: 'rice',
+          tag: 'Топ вкус',
+          title: 'Медово-сливочная курица',
+          subtitle: 'В бархатной карамели с рисом Жасмин и огурцом',
+          meta: '~25 мин · 2–3 / 4–5 порц. · Рис',
+          photo: './img/honey_butter.jpg',
+          portionLabel: 'Порция курицы',
+          portions: [
+            { value: 450, label: '450 г (1 пачка)' },
+            { value: 900, label: '900 г (2 пачки)' }
+          ],
+          defaultPortion: 450,
+          hasSauceToggle: false,
+          defaultSauce: null,
+          getIngredients: (portion) => [
+            { id: 'chicken', name: 'Кубики куриного филе', qty: { 450: '450 г', 900: '900 г' } },
+            { id: 'rice', name: 'Рис Жасмин (шкала воды)', qty: { 450: '250 мл', 900: '450 мл' } },
+            { id: 'water_rice', name: 'Вода для риса (шкала воды)', qty: { 450: '320 мл', 900: '600 мл' } },
+            { id: 'soy', name: 'Соевый соус «Самокат»', qty: { 450: '2,5 ст. л.', 900: '5 ст. л.' } },
+            { id: 'honey', name: 'Акациевый мёд', qty: { 450: '2 ст. л.', 900: '4 ст. л.' } },
+            { id: 'butter', name: 'Сливочное масло «Экомилк» 82,5%', qty: { 450: '25 г', 900: '45 г' } },
+            { id: 'vinegar', name: 'Яблочный уксус 6%', qty: { 450: '1 ч. л.', 900: '2 ч. л.' } },
+            { id: 'water_sauce', name: 'Холодная вода (в соус)', qty: { 450: '3 ст. л.', 900: '6 ст. л.' } },
+            { id: 'starch', name: 'Кукурузный крахмал «С.Пудовъ»', qty: { 450: '1 ст. л.', 900: '2 ст. л.' } },
+            { id: 'oil', name: 'Растительное масло', qty: { 450: '2 ст. л.', 900: '3 ст. л.' } },
+            { id: 'spices', name: 'Чёрный перец + соль в рис', qty: { 450: { main: '½ ч. л.', sub: '+ ¼ ч. л.' }, 900: { main: '1 ч. л.', sub: '+ ½ ч. л.' } } },
+            { id: 'cucumber', name: 'Свежий огурец (подача)', qty: { 450: '1 шт', 900: '2 шт' } }
+          ].map((item) => ({ id: item.id, name: item.name, qty: item.qty[portion], divider: false })),
+          guides: [
+            {
+              title: 'Секрет идеальной карамели',
+              groups: [
+                {
+                  items: [
+                    'Сливочное масло добавляй строго на <strong>выключенном</strong> газе: карамель станет бархатной и не расслоится.',
+                    'Рис НЕ поливай маслом, иначе медовая глазурь будет скатываться.'
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Хранение и разогрев',
+              groups: [
+                {
+                  items: [
+                    'Храни рис и курицу отдельно в холодильнике (до 2–3 дней).',
+                    'Рис сбрызни <strong>1 ст. л. воды</strong> под крышкой в СВЧ: станет как свежий.'
+                  ]
+                }
+              ]
+            }
+          ],
+          steps: [
+            {
+              id: 0,
+              shortLabel: 'Рис',
+              title: 'Ставим рис Жасмин',
+              fire: 'low',
+              getTimerSeconds: () => 720,
+              getActions: (portion) => [
+                'Промой рис 3 раза и слей воду.',
+                portion === 450
+                  ? 'Залей 320 мл воды, посоли и вскипяти.'
+                  : 'Залей 600 мл воды, посоли и вскипяти.',
+                'Убавь на минимум, накрой крышкой на 12 мин.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Вода впиталась: выключи газ, крышку не открывай.'
+            },
+            {
+              id: 1,
+              shortLabel: 'Подготовка',
+              title: 'Соус и обсыпка курицы',
+              fire: 'none',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'В кружке смешай соевый, мёд, уксус, воду и перец.',
+                'Промокни курицу полотенцем (соль в курицу НЕ сыпь!).',
+                'Обваляй кубики в крахмале и стряхни лишнее.'
+              ],
+              getTimerNote: () => '',
+              verify: 'На курице тонкая сухая пудра, соус размешан.'
+            },
+            {
+              id: 2,
+              shortLabel: 'Курица',
+              title: 'Жарим курицу до корочки',
+              fire: 'high',
+              getTimerSeconds: () => 360,
+              getActions: (portion) => [
+                portion === 450
+                  ? 'Разогрей масло, выложи курицу в один слой.'
+                  : 'Жарь в 2 захода по 6 мин, добавляя масло.',
+                'Не мешай 3 минуты до золотистой корочки.',
+                'Переверни и дожарь ещё 3 минуты до румяности.'
+              ],
+              getTimerNote: (portion) => portion === 900
+                ? 'Таймер на 1 заход (6 мин). Для второй половины нажми «Сброс» и «Старт».'
+                : '',
+              verify: 'Золотая хрустящая корочка без жидкости на дне.'
+            },
+            {
+              id: 3,
+              shortLabel: 'Тест',
+              title: 'Тест разрезом ДО карамели',
+              fire: 'low',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'Убавь газ до минимума, достань толстый кусок.',
+                'Разрежь пополам: розовый центр, дожарь 2 мин.',
+                'Подожди 30 сек, чтобы сковорода чуть остыла.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Внутри полностью белая, сковорода не дымит.'
+            },
+            {
+              id: 4,
+              shortLabel: 'Карамель',
+              title: 'Медовая карамель (2 минуты)',
+              fire: 'low',
+              getTimerSeconds: () => 120,
+              getActions: () => [
+                'Верни всю курицу в сковороду (если жарил в 2 захода).',
+                'Перемешай соус в кружке и вылей к курице.',
+                'Помешивай на слабом огне 2 мин до густых пузырей.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Янтарный блестящий сироп плотно покрыл кусочки.'
+            },
+            {
+              id: 5,
+              shortLabel: 'Масло',
+              title: 'Сливочное масло на выключенном огне',
+              fire: 'none',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'ВЫКЛЮЧИ газ полностью и сдвинь сковороду вбок.',
+                'Брось ломтик сливочного масла «Экомилк» в карамель.',
+                'Плавно перемешивай 30 сек до шёлкового глянца.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Масло полностью разошлось, соус стал бархатным.'
+            }
+          ],
+          doneTip: 'Взрыхли рис вилкой, выложи рядом нарезанный свежий огурец и горячую курицу с карамелью.',
+          doneStorage: '<strong>На завтра:</strong> храни рис и курицу в разных контейнерах (до 2–3 дней). Перед СВЧ сбрызни рис 1 ст. л. воды под крышкой: станет как свежий.'
+        },
+
+        /* ==================== 4. ROSE TURKEY ==================== */
+        {
+          id: 'rose_turkey',
+          category: 'pasta',
+          tag: 'Без соды',
+          title: 'Индейка в соусе «Розе»',
+          subtitle: 'Томатно-сметанный соус, пармезан и спагетти',
+          meta: '~30 мин · 3–4 / 6 порц. · Паста',
+          photo: './img/rose_turkey.jpg',
+          portionLabel: 'Порция индейки',
+          portions: [
+            { value: 400, label: '400 г (1 пачка)' },
+            { value: 800, label: '800 г (2 пачки)' }
+          ],
+          defaultPortion: 400,
+          hasSauceToggle: false,
+          defaultSauce: null,
+          getIngredients: (portion) => [
+            { id: 'turkey', name: 'Филе или котлета индейки', qty: { 400: '400 г', 800: '800 г' } },
+            { id: 'spaghetti', name: 'Спагетти MAKFA №16', qty: { 400: '250 г', 800: '450 г' } },
+            { id: 'tomato_juice', name: 'Томатный сок (с солью)', qty: { 400: '250 мл', 800: '450 мл' } },
+            { id: 'sour_cream', name: 'Сметана 20%', qty: { 400: { main: '150 г', sub: '4 ст. л.' }, 800: { main: '280 г', sub: '8 ст. л.' } } },
+            { id: 'parmesan', name: 'Пармезан Natura (натереть)', qty: { 400: '80 г', 800: '150 г' } },
+            { id: 'onion', name: 'Репчатый лук', qty: { 400: '1 небольшая', 800: '2 небольших' } },
+            { id: 'butter', name: 'Сливочное масло «Экомилк»', qty: { 400: '20 г', 800: '35 г' } },
+            { id: 'honey', name: 'Акациевый мёд', qty: { 400: '1 ч. л.', 800: '2 ч. л.' } },
+            { id: 'starch', name: 'Кукурузный крахмал (в сметану)', qty: { 400: '½ ч. л.', 800: '1 ч. л.' } },
+            { id: 'herbs', name: 'Базилик + паприка + перец', qty: { 400: { main: '1 + ½ ч. л.', sub: '+ ¼ ч. л. перца' }, 800: { main: '2 + 1 ч. л.', sub: '+ ½ ч. л. перца' } } },
+            { id: 'oil_salt', name: 'Растительное масло + соль', qty: { 400: { main: '1,5 ст. л.', sub: '+ ½ ч. л.' }, 800: { main: '2,5 ст. л.', sub: '+ 1 ч. л.' } } }
+          ].map((item) => ({ id: item.id, name: item.name, qty: item.qty[portion], divider: false })),
+          guides: [
+            {
+              title: 'Важно про индейку (0% соды)',
+              groups: [
+                {
+                  items: [
+                    'Никакой пищевой соды: индейка нежнее курицы и без соды держит плотную приятную текстуру.',
+                    'Спагетти держи отдельно или соединяй прямо перед подачей, чтобы соус не впитался в кашу.'
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Хранение и разогрев',
+              groups: [
+                {
+                  items: [
+                    'Храни спагетти и индейку в соусе «Розе» в <strong>разных контейнерах</strong> (до 2 дней).',
+                    'При разогреве соуса добавь <strong>1–2 ст. л. воды</strong>, грей аккуратно без кипения.'
+                  ]
+                }
+              ]
+            }
+          ],
+          steps: [
+            {
+              id: 0,
+              shortLabel: 'Нарезка',
+              title: 'Нарезка и кастрюля для спагетти',
+              fire: 'none',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'Промокни индейку, нарежь ровными кубиками по 2 см.',
+                'Посоли, поперчи индейку (соду НЕ добавляем!).',
+                'Мелко нарежь лук и поставь воду под спагетти.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Индейка сухая и ровная, вода на плите закипает.'
+            },
+            {
+              id: 1,
+              shortLabel: 'Индейка',
+              title: 'Жарим индейку до румяности',
+              fire: 'high',
+              getTimerSeconds: () => 360,
+              getActions: (portion) => [
+                portion === 400
+                  ? 'Разогрей 1 ст. л. масла, выложи индейку в один слой.'
+                  : 'Обжарь индейку в 2 захода по 6 мин.',
+                'Не трогай 2 минуты, затем жарь ещё 4 минуты.',
+                'В середине жарки закинь спагетти в кипящую воду.'
+              ],
+              getTimerNote: (portion) => portion === 800
+                ? 'Таймер на 1 заход (6 мин). Для второй половины нажми «Сброс» и «Старт».'
+                : '',
+              verify: 'Кубики румяные снаружи, на дне нет лишней воды.'
+            },
+            {
+              id: 2,
+              shortLabel: 'Тест',
+              title: 'Тест разрезом ДО соуса',
+              fire: 'low',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'Убавь газ и разрежь самый толстый кусок индейки.',
+                'Внутри розовая: дожарь 2 минуты до готовности.',
+                'Белая и плотная: переложи всю индейку на тарелку.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Индейка 100% белая, плотная, без «скользкости».'
+            },
+            {
+              id: 3,
+              shortLabel: 'Томат',
+              title: 'Лук и томатная база',
+              fire: 'medium',
+              getTimerSeconds: () => 240,
+              getActions: () => [
+                'Растопи сливочное с 1 ч. л. масла, пассеруй лук 3 мин.',
+                'Всыпь базилик, паприку и перец, помешай 20 секунд.',
+                'Влей томатный сок и мёд, прокипяти 1 минуту.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Лук мягкий, соус ароматный и чуть уварился.'
+            },
+            {
+              id: 4,
+              shortLabel: 'Розе',
+              title: 'Сметана (соус «Розе») без кипения',
+              fire: 'low',
+              getTimerSeconds: () => 180,
+              getActions: () => [
+                'Размешай крахмал в сметане (чтобы не свернулась).',
+                'Убавь газ на минимум, влей сметану и перемешай.',
+                'Верни индейку с соком, прогрей 2 минуты без кипения.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Нежно-оранжевый бархатный соус без крупинок.'
+            },
+            {
+              id: 5,
+              shortLabel: 'Подача',
+              title: 'Пармезан и спагетти',
+              fire: 'none',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'Выключи газ, вмешай половину пармезана в соус.',
+                'Слей спагетти, сохранив 3–4 ст. л. воды (если густо, подлей).',
+                'Заправь спагетти каплей масла и выкладывай рядом.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Сверху посыпь остатком пармезана и пробуй!'
+            }
+          ],
+          doneTip: 'Подавай горячие спагетти сбоку от индейки в соусе «Розе» и щедро посыпь оставшимся пармезаном.',
+          doneStorage: '<strong>На завтра:</strong> храни спагетти и индейку в разных контейнерах (до 2 дней). При разогреве соуса добавь 1–2 ст. л. воды и грей аккуратно без кипения.'
+        },
+
+        /* ==================== 5. SWEET & SOUR ==================== */
+        {
+          id: 'sweet_sour',
+          category: 'pasta',
+          tag: 'Классика',
+          title: 'Курица в кисло-сладком соусе',
+          subtitle: 'Рубиновая глазурь, хрустящие овощи и фузилли',
+          meta: '~30 мин · 4–5 порц. · Фузилли/Рис',
+          photo: './img/sweet_sour.jpg',
+          portionLabel: 'Порция курицы',
+          portions: [
+            { value: 400, label: '400 г (1 пачка)' },
+            { value: 800, label: '800 г (2 пачки)' }
+          ],
+          defaultPortion: 800,
+          hasSauceToggle: false,
+          defaultSauce: null,
+          getIngredients: (portion) => [
+            { id: 'chicken', name: 'Кубики куриного филе «Первая Свежесть»', qty: { 400: '400 г', 800: '800 г' } },
+            { id: 'ketchup', name: 'Кетчуп Heinz Томатный', qty: { 400: { main: '60 г', sub: '2,5 ст. л.' }, 800: { main: '120 г', sub: '5 ст. л.' } } },
+            { id: 'soy', name: 'Соевый соус «Самокат»', qty: { 400: '2 ст. л.', 800: '4 ст. л.' } },
+            { id: 'vinegar', name: 'Яблочный уксус 6%', qty: { 400: '1,5 ст. л.', 800: '3 ст. л.' } },
+            { id: 'sugar', name: 'Сахар', qty: { 400: '1 ст. л.', 800: '2 ст. л.' } },
+            { id: 'water_sauce', name: 'Холодная вода (в соус)', qty: { 400: '70 мл', 800: '135 мл' } },
+            { id: 'starch', name: 'Кукурузный крахмал «С.Пудовъ»', qty: { 400: { main: '1,5 ст. л.', sub: 'курица + соус' }, 800: { main: '3 ст. л.', sub: 'курица + соус' } } },
+            { id: 'pepper', name: 'Болгарский перец', qty: { 400: '1 крупный', 800: '2 средних' } },
+            { id: 'carrot_onion', name: 'Морковь + репчатый лук', qty: { 400: '½ + ½ шт', 800: '1 + 1 шт' } },
+            { id: 'garnish', name: 'Фузилли (или рис) на гарнир', qty: { 400: '180 г', 800: '350 г' } },
+            { id: 'oil', name: 'Растительное масло', qty: { 400: '2 ст. л.', 800: '3 ст. л.' } }
+          ].map((item) => ({ id: item.id, name: item.name, qty: item.qty[portion], divider: false })),
+          guides: [
+            {
+              title: 'Про соду и остринку',
+              groups: [
+                {
+                  items: [
+                    'Рецепт обновлён: строго <strong>0% соды, 0% чеснока и 0% имбиря</strong> (крахмал и так даёт сочную корочку).',
+                    'Для лёгкой остринки можно кинуть щепотку хлопьев чили к овощам за 20 сек до соуса.'
+                  ]
+                }
+              ]
+            },
+            {
+              title: 'Хранение и разогрев',
+              groups: [
+                {
+                  items: [
+                    'Фузилли (или рис) и кисло-сладкую курицу храни в <strong>разных контейнерах</strong> (до 2–3 дней).',
+                    'Курицу грей 1–1,5 мин, при желании добавив <strong>1 ст. л. воды</strong> для блеска глазури.'
+                  ]
+                }
+              ]
+            }
+          ],
+          steps: [
+            {
+              id: 0,
+              shortLabel: 'Нарезка',
+              title: 'Нарезка овощей и старт гарнира',
+              fire: 'medium',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'Поставь воду на фузилли (или свари рис отдельно).',
+                'Нарежь перец и лук по 3 см, морковь тонкой соломкой.',
+                'Промокни курицу, обваляй в крахмале (1 ст. л. на 400 г).'
+              ],
+              getTimerNote: () => '',
+              verify: 'Морковь тонкая (прожарится быстро), курица сухая.'
+            },
+            {
+              id: 1,
+              shortLabel: 'Соус',
+              title: 'Смешиваем рубиновый соус',
+              fire: 'none',
+              getTimerSeconds: () => null,
+              getActions: (portion) => [
+                portion === 400
+                  ? 'В кружке размешай ½ ст. л. крахмала в 70 мл воды.'
+                  : 'В кружке размешай 1 ст. л. крахмала в 135 мл воды.',
+                'Добавь кетчуп Heinz, соевый соус, уксус и сахар.',
+                'Перемешай до однородности и поставь рядом с плитой.'
+              ],
+              getTimerNote: () => '',
+              verify: 'В кружке нет комков крахмала.'
+            },
+            {
+              id: 2,
+              shortLabel: 'Курица',
+              title: 'Жарим курицу',
+              fire: 'high',
+              getTimerSeconds: () => 360,
+              getActions: (portion) => [
+                portion === 400
+                  ? 'Разогрей масло, обжарь курицу 6 мин с переворотом.'
+                  : 'Обжарь курицу в 2 захода по 6 мин на сильном огне.',
+                'Первые 2–3 минуты не трогай, чтобы схватилась корочка.',
+                'Не накрывай крышкой, чтобы курица не варилась.'
+              ],
+              getTimerNote: (portion) => portion === 800
+                ? 'Таймер на 1 заход (6 мин). Для второй половины нажми «Сброс» и «Старт».'
+                : '',
+              verify: 'Золотистая корочка, дно сковороды почти сухое.'
+            },
+            {
+              id: 3,
+              shortLabel: 'Тест',
+              title: 'Тест разрезом ДО соуса',
+              fire: 'low',
+              getTimerSeconds: () => null,
+              getActions: () => [
+                'Убавь газ и разрежь самый толстый кусочек курицы.',
+                'Розовый центр: дожарь 2 минуты.',
+                'Белый внутри: сними всю курицу на чистую тарелку.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Мясо внутри полностью белое, сок прозрачный.'
+            },
+            {
+              id: 4,
+              shortLabel: 'Овощи',
+              title: 'Хрустящие овощи',
+              fire: 'high',
+              getTimerSeconds: () => 240,
+              getActions: () => [
+                'Влей 1 ст. л. масла, начни с моркови на 1,5 минуты.',
+                'Добавь перец и лук, жарь ещё 2,5 минуты, помешивая.',
+                'Параллельно слей готовые фузилли.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Морковь мягкая, перец и лук ещё хрустят.'
+            },
+            {
+              id: 5,
+              shortLabel: 'Глазурь',
+              title: 'Рубиновая глазурь и сборка',
+              fire: 'medium',
+              getTimerSeconds: () => 120,
+              getActions: () => [
+                'Промешай соус со дна кружки (крахмал осел!) и влей.',
+                'Помешивай 40 сек до густых глянцевых пузырей.',
+                'Верни курицу с соком, прогрей 1 минуту и выключай.'
+              ],
+              getTimerNote: () => '',
+              verify: 'Яркая глянцевая глазурь, пробуй баланс соли и кислоты.'
+            }
+          ],
+          doneTip: 'Выложи горячие фузилли сбоку на тарелку, а рядом положи курицу в рубиновой глазури с хрустящими овощами.',
+          doneStorage: '<strong>На завтра:</strong> храни фузилли (или рис) и курицу в разных контейнерах (до 2–3 дней). Курицу грей 1–1,5 мин, добавив 1 ст. л. воды для блеска.'
+        }
+      ];
+
+      const RECIPE_MAP = {};
+      RECIPES.forEach((r) => { RECIPE_MAP[r.id] = r; });
+
+      function createDefaultRecipeState(recipe) {
+        return {
+          portion: recipe.defaultPortion,
+          sauce: recipe.defaultSauce,
+          checked: {},
+          stepIndex: 0
+        };
+      }
+
+      function loadState() {
+        const defaults = {
+          screen: 'catalog',
+          activeRecipeId: RECIPES[0].id,
+          filter: 'all',
+          recipes: {}
+        };
+        RECIPES.forEach((r) => {
+          defaults.recipes[r.id] = createDefaultRecipeState(r);
+        });
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+
+          const activeRecipeId = RECIPE_MAP[parsed.activeRecipeId] ? parsed.activeRecipeId : RECIPES[0].id;
+          const screen = ['catalog', 'ingredients', 'cook', 'done'].includes(parsed.screen)
+            ? parsed.screen
+            : 'catalog';
+          const filter = ['all', 'rice', 'pasta'].includes(parsed.filter) ? parsed.filter : 'all';
+
+          const recipesState = {};
+          RECIPES.forEach((r) => {
+            const saved = parsed.recipes && parsed.recipes[r.id] ? parsed.recipes[r.id] : {};
+            const validPortions = r.portions.map((p) => p.value);
+            const portion = validPortions.includes(saved.portion) ? saved.portion : r.defaultPortion;
+            const sauce = r.hasSauceToggle
+              ? (['thick', 'thin', 'homemade'].includes(saved.sauce) ? saved.sauce : r.defaultSauce)
+              : null;
+            const stepIndex = Number.isInteger(saved.stepIndex) && saved.stepIndex >= 0 && saved.stepIndex < r.steps.length
+              ? saved.stepIndex
+              : 0;
+            const checked = saved.checked && typeof saved.checked === 'object' ? saved.checked : {};
+            recipesState[r.id] = { portion, sauce, checked, stepIndex };
+          });
+
+          return { screen, activeRecipeId, filter, recipes: recipesState };
+        } catch (_err) {
+          return defaults;
+        }
+      }
+
+      const state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignore storage quota or private mode errors silently
+        }
+      }
+
+      function getActiveRecipe() {
+        return RECIPE_MAP[state.activeRecipeId] || RECIPES[0];
+      }
+
+      function getActiveRecipeState() {
+        return state.recipes[getActiveRecipe().id];
+      }
+
+      // Independent per-recipe, per-step timers
+      const timersByRecipe = {};
+
+      function initRecipeTimers(recipe) {
+        const rs = state.recipes[recipe.id];
+        const map = {};
+        recipe.steps.forEach((step) => {
+          const sec = step.getTimerSeconds(rs.portion, rs.sauce);
+          if (sec !== null) {
+            map[step.id] = {
+              total: sec,
+              remaining: sec,
+              running: false,
+              endAt: null,
+              finished: false
+            };
+          }
+        });
+        timersByRecipe[recipe.id] = map;
+      }
+
+      RECIPES.forEach(initRecipeTimers);
+
+      function syncRecipeTimerDurations(recipe) {
+        const rs = state.recipes[recipe.id];
+        const map = timersByRecipe[recipe.id];
+        recipe.steps.forEach((step) => {
+          const sec = step.getTimerSeconds(rs.portion, rs.sauce);
+          if (sec === null) {
+            delete map[step.id];
+            return;
+          }
+          const existing = map[step.id];
+          if (!existing || (!existing.running && !existing.finished && existing.remaining === existing.total)) {
+            map[step.id] = {
+              total: sec,
+              remaining: sec,
+              running: false,
+              endAt: null,
+              finished: false
+            };
+          }
+        });
+      }
+
+      // Web Audio gentle 3-note chime + vibrate
+      let audioCtx = null;
+
+      function unlockAudio() {
+        try {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return;
+          if (!audioCtx) audioCtx = new AudioCtor();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (_err) {
+          // Audio unavailable
+        }
+      }
+
+      function playChime() {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([220, 100, 220, 100, 320]);
+          }
+          unlockAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.18);
+            gain.gain.setValueAtTime(0.001, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.18 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.18 + 0.65);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.7);
+          });
+        } catch (_err) {
+          // Ignore sound errors silently
+        }
+      }
+
+      // Silent Wake Lock API during Cook Mode
+      let wakeLockSentinel = null;
+
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        try {
+          if (!wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+            });
+          }
+        } catch (_err) {
+          wakeLockSentinel = null;
+        }
+      }
+
+      async function releaseWakeLock() {
+        if (!wakeLockSentinel) return;
+        try {
+          await wakeLockSentinel.release();
+        } catch (_err) {
+          // Ignore release errors
+        }
+        wakeLockSentinel = null;
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.screen === 'cook') {
+          requestWakeLock();
+        }
+      });
+
+      // DOM refs
+      const els = {
+        screenCatalog: document.getElementById('screen-catalog'),
+        screenIngredients: document.getElementById('screen-ingredients'),
+        screenCook: document.getElementById('screen-cook'),
+        screenDone: document.getElementById('screen-done'),
+
+        filterButtons: document.querySelectorAll('#catalog-filter .segmented__btn'),
+        catalogList: document.getElementById('catalog-list'),
+
+        btnToCatalog: document.getElementById('btn-to-catalog'),
+        dishTitle: document.getElementById('dish-title'),
+        dishSub: document.getElementById('dish-sub'),
+        dishThumb: document.getElementById('dish-thumb'),
+        lblPortion: document.getElementById('lbl-portion'),
+        portionToggle: document.getElementById('portion-toggle'),
+        sauceGroup: document.getElementById('sauce-group'),
+        sauceButtons: document.querySelectorAll('#sauce-toggle .segmented__btn'),
+        ingredientsList: document.getElementById('ingredients-list'),
+        guidesList: document.getElementById('guides-list'),
+        btnResetChecks: document.getElementById('btn-reset-checks'),
+        btnStartCook: document.getElementById('btn-start-cook'),
+
+        btnToIngredients: document.getElementById('btn-to-ingredients'),
+        stepCounter: document.getElementById('step-counter'),
+        progressFill: document.getElementById('progress-fill'),
+        bgTimerBar: document.getElementById('bg-timer-bar'),
+        bgTimerLabel: document.getElementById('bg-timer-label'),
+        bgTimerTime: document.getElementById('bg-timer-time'),
+
+        stepTitle: document.getElementById('step-title'),
+        stepFire: document.getElementById('step-fire'),
+        stepActions: document.getElementById('step-actions'),
+        timerBox: document.getElementById('timer-box'),
+        timerDisplay: document.getElementById('timer-display'),
+        timerStatus: document.getElementById('timer-status'),
+        timerFill: document.getElementById('timer-fill'),
+        btnTimerToggle: document.getElementById('btn-timer-toggle'),
+        btnTimerPlus: document.getElementById('btn-timer-plus'),
+        btnTimerReset: document.getElementById('btn-timer-reset'),
+        timerNote: document.getElementById('timer-note'),
+        stepVerifyText: document.getElementById('step-verify-text'),
+        btnPrevStep: document.getElementById('btn-prev-step'),
+        btnNextStep: document.getElementById('btn-next-step'),
+
+        donePhoto: document.getElementById('done-photo'),
+        doneTip: document.getElementById('done-tip'),
+        doneStore: document.getElementById('done-store'),
+        btnDoneCatalog: document.getElementById('btn-done-catalog'),
+        btnRestart: document.getElementById('btn-restart')
+      };
+
+      function formatTime(sec) {
+        const clamped = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      /* ========== RENDER CATALOG ========== */
+      function renderCatalogFilter() {
+        els.filterButtons.forEach((btn) => {
+          btn.setAttribute('aria-checked', String(btn.dataset.filter === state.filter));
+        });
+      }
+
+      function renderCatalog() {
+        renderCatalogFilter();
+        els.catalogList.innerHTML = '';
+
+        const filtered = RECIPES.filter((r) => state.filter === 'all' || r.category === state.filter);
+
+        filtered.forEach((recipe) => {
+          const rs = state.recipes[recipe.id];
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'recipe-card';
+          card.addEventListener('click', () => {
+            state.activeRecipeId = recipe.id;
+            setScreen('ingredients');
+          });
+
+          const img = document.createElement('img');
+          img.className = 'recipe-card__photo';
+          img.src = recipe.photo;
+          img.alt = recipe.title;
+          img.width = 900;
+          img.height = 600;
+          img.loading = 'lazy';
+          img.onerror = function () { this.style.display = 'none'; };
+
+          const head = document.createElement('div');
+          head.className = 'recipe-card__head';
+
+          const title = document.createElement('h2');
+          title.className = 'recipe-card__title';
+          title.textContent = recipe.title;
+
+          const tag = document.createElement('span');
+          tag.className = 'recipe-card__tag';
+          tag.textContent = recipe.tag;
+
+          head.appendChild(title);
+          head.appendChild(tag);
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'recipe-card__meta-row';
+
+          const meta = document.createElement('span');
+          meta.className = 'recipe-card__meta';
+          meta.textContent = recipe.meta;
+          metaRow.appendChild(meta);
+
+          if (rs && rs.stepIndex > 0) {
+            const prog = document.createElement('span');
+            prog.className = 'recipe-card__progress';
+            prog.textContent = 'Шаг ' + (rs.stepIndex + 1) + ' из ' + recipe.steps.length;
+            metaRow.appendChild(prog);
+          }
+
+          card.appendChild(img);
+          card.appendChild(head);
+          card.appendChild(metaRow);
+          els.catalogList.appendChild(card);
+        });
+      }
+
+      /* ========== RENDER INGREDIENTS ========== */
+      function renderRecipeHeaderAndToggles() {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+
+        els.dishTitle.textContent = recipe.title;
+        els.dishSub.textContent = recipe.subtitle;
+        els.dishThumb.style.display = '';
+        els.dishThumb.src = recipe.photo;
+        els.dishThumb.alt = recipe.title;
+        els.dishThumb.onerror = function () { this.style.display = 'none'; };
+
+        els.lblPortion.textContent = recipe.portionLabel;
+        els.portionToggle.innerHTML = '';
+        recipe.portions.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'segmented__btn';
+          btn.setAttribute('role', 'radio');
+          btn.dataset.portion = String(p.value);
+          btn.setAttribute('aria-checked', String(rs.portion === p.value));
+          btn.textContent = p.label;
+          btn.addEventListener('click', () => {
+            rs.portion = p.value;
+            syncRecipeTimerDurations(recipe);
+            renderRecipeHeaderAndToggles();
+            renderIngredientsList();
+            saveState();
+          });
+          els.portionToggle.appendChild(btn);
+        });
+
+        els.sauceGroup.hidden = !recipe.hasSauceToggle;
+        if (recipe.hasSauceToggle) {
+          els.sauceButtons.forEach((btn) => {
+            btn.setAttribute('aria-checked', String(btn.dataset.sauce === rs.sauce));
+          });
+        }
+      }
+
+      function renderIngredientsList() {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const items = recipe.getIngredients(rs.portion, rs.sauce);
+
+        els.ingredientsList.innerHTML = '';
+        let checkedCount = 0;
+
+        items.forEach((item) => {
+          const isChecked = Boolean(rs.checked[item.id]);
+          if (isChecked) checkedCount += 1;
+
+          const li = document.createElement('li');
+          li.className = 'check-row'
+            + (item.divider ? ' check-row--divider' : '')
+            + (isChecked ? ' is-checked' : '');
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'check-btn';
+          btn.setAttribute('aria-pressed', String(isChecked));
+          btn.addEventListener('click', () => {
+            rs.checked[item.id] = !rs.checked[item.id];
+            saveState();
+            renderIngredientsList();
+          });
+
+          const left = document.createElement('span');
+          left.className = 'check-left';
+
+          const box = document.createElement('span');
+          box.className = 'check-box';
+          box.setAttribute('aria-hidden', 'true');
+          box.textContent = isChecked ? '✓' : '';
+
+          const name = document.createElement('span');
+          name.className = 'check-name';
+          name.textContent = item.name;
+
+          const qty = document.createElement('span');
+          qty.className = 'check-qty';
+          const qtyMain = document.createElement('span');
+          qtyMain.className = 'check-qty__main';
+          if (typeof item.qty === 'string') {
+            qtyMain.textContent = item.qty;
+            qty.appendChild(qtyMain);
+          } else {
+            qtyMain.textContent = item.qty.main;
+            qty.appendChild(qtyMain);
+            if (item.qty.sub) {
+              const qtySub = document.createElement('span');
+              qtySub.className = 'check-qty__sub';
+              qtySub.textContent = item.qty.sub;
+              qty.appendChild(qtySub);
+            }
+          }
+
+          left.appendChild(box);
+          left.appendChild(name);
+          btn.appendChild(left);
+          btn.appendChild(qty);
+          li.appendChild(btn);
+          els.ingredientsList.appendChild(li);
+        });
+
+        els.btnResetChecks.hidden = checkedCount === 0;
+        els.btnStartCook.textContent = rs.stepIndex > 0
+          ? 'Продолжить (шаг ' + (rs.stepIndex + 1) + ' из ' + recipe.steps.length + ') →'
+          : 'Начать готовить →';
+      }
+
+      function renderGuides() {
+        const recipe = getActiveRecipe();
+        els.guidesList.innerHTML = '';
+
+        recipe.guides.forEach((guide) => {
+          const details = document.createElement('details');
+          details.className = 'guide';
+
+          const summary = document.createElement('summary');
+          summary.textContent = guide.title;
+          details.appendChild(summary);
+
+          const body = document.createElement('div');
+          body.className = 'guide-body';
+
+          guide.groups.forEach((group) => {
+            const grp = document.createElement('div');
+            grp.className = 'guide-group';
+
+            if (group.heading) {
+              const h = document.createElement('p');
+              h.className = 'guide-heading'
+                + (group.tone === 'good' ? ' guide-heading--good' : '')
+                + (group.tone === 'bad' ? ' guide-heading--bad' : '');
+              h.textContent = group.heading;
+              grp.appendChild(h);
+            }
+
+            const ul = document.createElement('ul');
+            ul.className = 'guide-list';
+            group.items.forEach((htmlLine) => {
+              const li = document.createElement('li');
+              li.innerHTML = htmlLine;
+              ul.appendChild(li);
+            });
+            grp.appendChild(ul);
+            body.appendChild(grp);
+          });
+
+          details.appendChild(body);
+          els.guidesList.appendChild(details);
+        });
+      }
+
+      function renderIngredientsScreen() {
+        renderRecipeHeaderAndToggles();
+        renderIngredientsList();
+        renderGuides();
+      }
+
+      /* ========== RENDER COOK STEP ========== */
+      function renderTimerForCurrentStep() {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const step = recipe.steps[rs.stepIndex];
+        const t = timersByRecipe[recipe.id][step.id];
+
+        if (!t) {
+          els.timerBox.hidden = true;
+          return;
+        }
+
+        els.timerBox.hidden = false;
+        els.timerBox.classList.toggle('is-done', t.finished);
+        els.timerDisplay.textContent = formatTime(t.remaining);
+
+        const ratio = t.total > 0 ? Math.max(0, Math.min(1, t.remaining / t.total)) : 0;
+        els.timerFill.style.width = (t.finished ? 100 : ratio * 100).toFixed(2) + '%';
+
+        if (t.finished) {
+          els.timerStatus.textContent = 'Время вышло!';
+          els.btnTimerToggle.textContent = 'Заново';
+          els.btnTimerToggle.classList.remove('is-running');
+        } else if (t.running) {
+          els.timerStatus.textContent = 'Идёт отсчёт';
+          els.btnTimerToggle.textContent = 'Пауза';
+          els.btnTimerToggle.classList.add('is-running');
+        } else if (t.remaining < t.total) {
+          els.timerStatus.textContent = 'На паузе';
+          els.btnTimerToggle.textContent = 'Старт';
+          els.btnTimerToggle.classList.remove('is-running');
+        } else {
+          els.timerStatus.textContent = 'Готов к запуску';
+          els.btnTimerToggle.textContent = 'Старт';
+          els.btnTimerToggle.classList.remove('is-running');
+        }
+
+        const note = step.getTimerNote(rs.portion, rs.sauce);
+        els.timerNote.hidden = !note;
+        els.timerNote.textContent = note;
+      }
+
+      function renderBackgroundTimerBar() {
+        if (state.screen !== 'cook') {
+          els.bgTimerBar.hidden = true;
+          return;
+        }
+
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const rTimers = timersByRecipe[recipe.id];
+
+        let activeOther = null;
+        for (let i = 0; i < recipe.steps.length; i += 1) {
+          if (i === rs.stepIndex) continue;
+          const t = rTimers[i];
+          if (t && (t.running || t.finished)) {
+            activeOther = { step: recipe.steps[i], timer: t };
+            if (t.finished) break;
+          }
+        }
+
+        if (!activeOther) {
+          els.bgTimerBar.hidden = true;
+          return;
+        }
+
+        els.bgTimerBar.hidden = false;
+        els.bgTimerBar.dataset.targetStep = String(activeOther.step.id);
+        els.bgTimerBar.classList.toggle('is-finished', activeOther.timer.finished);
+
+        if (activeOther.timer.finished) {
+          els.bgTimerLabel.textContent = '🔔 ' + activeOther.step.shortLabel + ' (шаг ' + (activeOther.step.id + 1) + ') готово!';
+          els.bgTimerTime.textContent = 'Открыть';
+        } else {
+          els.bgTimerLabel.textContent = '⏱ ' + activeOther.step.shortLabel + ' (шаг ' + (activeOther.step.id + 1) + ')';
+          els.bgTimerTime.textContent = formatTime(activeOther.timer.remaining);
+        }
+      }
+
+      function renderCookStep() {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const step = recipe.steps[rs.stepIndex];
+
+        els.stepCounter.textContent = 'Шаг ' + (rs.stepIndex + 1) + ' из ' + recipe.steps.length;
+        els.progressFill.style.width = (((rs.stepIndex + 1) / recipe.steps.length) * 100).toFixed(2) + '%';
+
+        els.stepTitle.textContent = step.title;
+        const fire = FIRE_META[step.fire];
+        els.stepFire.textContent = fire.label;
+        els.stepFire.className = 'fire-badge ' + fire.cls;
+
+        const actions = step.getActions(rs.portion, rs.sauce);
+        els.stepActions.innerHTML = '';
+        actions.forEach((line, idx) => {
+          const li = document.createElement('li');
+          li.className = 'step-action';
+
+          const num = document.createElement('span');
+          num.className = 'step-num';
+          num.textContent = String(idx + 1);
+
+          const text = document.createElement('span');
+          text.className = 'step-text';
+          text.textContent = line;
+
+          li.appendChild(num);
+          li.appendChild(text);
+          els.stepActions.appendChild(li);
+        });
+
+        els.stepVerifyText.textContent = step.verify;
+
+        els.btnPrevStep.disabled = rs.stepIndex === 0;
+        const isLast = rs.stepIndex === recipe.steps.length - 1;
+        els.btnNextStep.textContent = isLast ? 'Готово! 🎉' : 'Дальше →';
+        els.btnNextStep.classList.toggle('btn-primary--done', isLast);
+
+        renderTimerForCurrentStep();
+        renderBackgroundTimerBar();
+      }
+
+      /* ========== RENDER DONE ========== */
+      function renderDoneScreen() {
+        const recipe = getActiveRecipe();
+        els.donePhoto.style.display = '';
+        els.donePhoto.src = recipe.photo;
+        els.donePhoto.alt = recipe.title;
+        els.donePhoto.onerror = function () { this.style.display = 'none'; };
+        els.doneTip.textContent = recipe.doneTip;
+        els.doneStore.innerHTML = recipe.doneStorage;
+      }
+
+      /* ========== SCREEN ROUTER ========== */
+      function setScreen(nextScreen) {
+        state.screen = nextScreen;
+        els.screenCatalog.classList.toggle('is-active', nextScreen === 'catalog');
+        els.screenIngredients.classList.toggle('is-active', nextScreen === 'ingredients');
+        els.screenCook.classList.toggle('is-active', nextScreen === 'cook');
+        els.screenDone.classList.toggle('is-active', nextScreen === 'done');
+
+        if (nextScreen === 'catalog') {
+          renderCatalog();
+          releaseWakeLock();
+        } else if (nextScreen === 'ingredients') {
+          renderIngredientsScreen();
+          releaseWakeLock();
+        } else if (nextScreen === 'cook') {
+          renderCookStep();
+          requestWakeLock();
+        } else {
+          renderDoneScreen();
+          releaseWakeLock();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        saveState();
+      }
+
+      /* ========== TIMER ENGINE ========== */
+      function tickTimers() {
+        const now = Date.now();
+        let activeChanged = false;
+        const activeId = getActiveRecipe().id;
+
+        Object.keys(timersByRecipe).forEach((recipeId) => {
+          const rTimers = timersByRecipe[recipeId];
+          Object.keys(rTimers).forEach((stepKey) => {
+            const t = rTimers[stepKey];
+            if (!t.running || t.endAt === null) return;
+            const left = (t.endAt - now) / 1000;
+            if (left <= 0) {
+              t.remaining = 0;
+              t.running = false;
+              t.endAt = null;
+              t.finished = true;
+              if (recipeId === activeId) activeChanged = true;
+              playChime();
+            } else {
+              t.remaining = left;
+              if (recipeId === activeId) activeChanged = true;
+            }
+          });
+        });
+
+        if (activeChanged && state.screen === 'cook') {
+          renderTimerForCurrentStep();
+          renderBackgroundTimerBar();
+        }
+      }
+
+      setInterval(tickTimers, 250);
+
+      /* ========== EVENT LISTENERS ========== */
+      els.filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          saveState();
+          renderCatalog();
+        });
+      });
+
+      els.btnToCatalog.addEventListener('click', () => {
+        setScreen('catalog');
+      });
+
+      els.sauceButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const recipe = getActiveRecipe();
+          if (!recipe.hasSauceToggle) return;
+          const rs = getActiveRecipeState();
+          rs.sauce = btn.dataset.sauce;
+          renderRecipeHeaderAndToggles();
+          renderIngredientsList();
+          saveState();
+        });
+      });
+
+      els.btnResetChecks.addEventListener('click', () => {
+        const rs = getActiveRecipeState();
+        rs.checked = {};
+        saveState();
+        renderIngredientsList();
+      });
+
+      els.btnStartCook.addEventListener('click', () => {
+        unlockAudio();
+        setScreen('cook');
+      });
+
+      els.btnToIngredients.addEventListener('click', () => {
+        setScreen('ingredients');
+      });
+
+      els.bgTimerBar.addEventListener('click', () => {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const target = Number(els.bgTimerBar.dataset.targetStep);
+        if (Number.isInteger(target) && target >= 0 && target < recipe.steps.length) {
+          rs.stepIndex = target;
+          saveState();
+          renderCookStep();
+        }
+      });
+
+      els.btnTimerToggle.addEventListener('click', () => {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const step = recipe.steps[rs.stepIndex];
+        const t = timersByRecipe[recipe.id][step.id];
+        if (!t) return;
+        unlockAudio();
+
+        if (t.finished) {
+          const sec = step.getTimerSeconds(rs.portion, rs.sauce);
+          t.total = sec;
+          t.remaining = sec;
+          t.finished = false;
+          t.running = true;
+          t.endAt = Date.now() + t.remaining * 1000;
+        } else if (t.running) {
+          t.remaining = Math.max(0, (t.endAt - Date.now()) / 1000);
+          t.running = false;
+          t.endAt = null;
+        } else {
+          t.running = true;
+          t.endAt = Date.now() + t.remaining * 1000;
+        }
+
+        renderTimerForCurrentStep();
+        renderBackgroundTimerBar();
+      });
+
+      els.btnTimerPlus.addEventListener('click', () => {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const step = recipe.steps[rs.stepIndex];
+        const t = timersByRecipe[recipe.id][step.id];
+        if (!t) return;
+
+        t.finished = false;
+        t.remaining += 60;
+        t.total = Math.max(t.total, Math.ceil(t.remaining));
+        if (t.running) {
+          t.endAt = Date.now() + t.remaining * 1000;
+        }
+
+        renderTimerForCurrentStep();
+        renderBackgroundTimerBar();
+      });
+
+      els.btnTimerReset.addEventListener('click', () => {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        const step = recipe.steps[rs.stepIndex];
+        const t = timersByRecipe[recipe.id][step.id];
+        if (!t) return;
+
+        const sec = step.getTimerSeconds(rs.portion, rs.sauce);
+        t.total = sec;
+        t.remaining = sec;
+        t.running = false;
+        t.endAt = null;
+        t.finished = false;
+
+        renderTimerForCurrentStep();
+        renderBackgroundTimerBar();
+      });
+
+      els.btnPrevStep.addEventListener('click', () => {
+        const rs = getActiveRecipeState();
+        if (rs.stepIndex > 0) {
+          rs.stepIndex -= 1;
+          saveState();
+          renderCookStep();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      });
+
+      els.btnNextStep.addEventListener('click', () => {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        if (rs.stepIndex < recipe.steps.length - 1) {
+          rs.stepIndex += 1;
+          saveState();
+          renderCookStep();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } else {
+          setScreen('done');
+        }
+      });
+
+      els.btnDoneCatalog.addEventListener('click', () => {
+        setScreen('catalog');
+      });
+
+      els.btnRestart.addEventListener('click', () => {
+        const recipe = getActiveRecipe();
+        const rs = getActiveRecipeState();
+        rs.checked = {};
+        rs.stepIndex = 0;
+        initRecipeTimers(recipe);
+        saveState();
+        setScreen('ingredients');
+      });
+
+      // PWA Service Worker registration
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Initial render
+      setScreen(state.screen);
+    })();
+  </script>
+</body>
+</html>
