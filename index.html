@@ -1084,10 +1084,10 @@
         </div>
 
         <div class="control-group" id="sauce-group" hidden>
-          <span class="control-label" id="lbl-sauce">Соус Терияки (0% чеснока и имбиря)</span>
+          <span class="control-label" id="lbl-sauce">Соус Терияки</span>
           <div class="segmented" role="radiogroup" aria-labelledby="lbl-sauce" id="sauce-toggle">
             <button type="button" class="segmented__btn" role="radio" data-sauce="thick" aria-checked="true">
-              Густой
+              Самокат
             </button>
             <button type="button" class="segmented__btn" role="radio" data-sauce="thin" aria-checked="false">
               Жидкий
@@ -1241,8 +1241,18 @@
               thick: [
                 {
                   id: 'sauce_thick',
-                  name: 'Густой терияки (чистый)',
-                  qty: { 400: { main: '5 ст. л.', sub: '75 мл' }, 800: { main: '10 ст. л.', sub: '150 мл' } }
+                  name: 'Терияки «Самокат» (густой)',
+                  qty: { 400: { main: '100 г', sub: '~5,5 ст. л.' }, 800: { main: '200 г', sub: 'вся порция' } }
+                },
+                {
+                  id: 'water_thick',
+                  name: 'Вода в соус (чтобы не подгорел)',
+                  qty: { 400: '1 ст. л.', 800: '2 ст. л.' }
+                },
+                {
+                  id: 'vinegar_thick',
+                  name: 'Яблочный уксус 6% (от сладости, опц.)',
+                  qty: { 400: '½ ч. л.', 800: '1 ч. л.' }
                 }
               ],
               thin: [
@@ -1282,35 +1292,23 @@
           },
           guides: [
             {
-              title: 'Какой терияки купить? (без чеснока и имбиря)',
+              title: 'Нюансы соуса «Самокат» и чистые аналоги',
               groups: [
                 {
-                  heading: 'Густые чистые (глазурь)',
+                  heading: 'Как работать с «Терияки Самокат» (200 г)',
                   tone: 'good',
                   items: [
-                    '<strong>Pearl River Bridge «Терияки для глазировки»</strong> (200 мл / 1,8 л; Ozon, WB, Korshop): самый надёжный.',
-                    '<strong>Takemura «Терияки»</strong> (Перекрёсток, Ozon, Korshop) и <strong>Genso «Терияки»</strong> (Ozon, METRO): сверь контрэтикетку партии.',
-                    '<strong>Daisho «Терияки густой»</strong> (Ozon, Korfood): без чеснока/имбиря, в части партий чуть острее.',
-                    '<strong>Exotic Food «Терияки»</strong> (200 мл; Ozon, WB партиями).'
+                    'Он уже <strong>густой с крахмалом</strong>: дополнительный крахмал не нужен.',
+                    'В нём много сахара (35 г/100 г): обязательно разбавь <strong>2 ст. л. воды</strong> (на 800 г) и не включай сильный огонь на шаге 6.',
+                    'Если покажется сладковато: добавь <strong>1 ч. л. яблочного уксуса 6%</strong> прямо в кружку с соусом.'
                   ]
                 },
                 {
-                  heading: 'Жидкие чистые (маринад)',
+                  heading: 'Если нужен строго 0% имбиря/чеснока',
                   tone: 'good',
                   items: [
-                    '<strong>Pearl River Bridge «Терияки»</strong> (200 мл; Ozon, Korshop, Красный Дракон): добавляем крахмал + воду (уже в списке).',
-                    '<strong>Marukin «Терияки»</strong> (азиатские лавки): сверяй партию на имбирь.',
-                    'Нет PRB на полке: включай режим <strong>«Домашний» (1 мин)</strong> на соевом «Самокат».'
-                  ]
-                },
-                {
-                  heading: 'НЕ брать (чеснок, имбирь или ароматизаторы)',
-                  tone: 'bad',
-                  items: [
-                    '<strong>Самокат Терияки (275 г)</strong>: ароматизаторы имбиря и чеснока.',
-                    '<strong>Kikkoman (все виды в РФ)</strong>: чеснок, имбирь или экстракты специй.',
-                    '<strong>Sen Soy, Tamaki, ВкусВилл (оба), Из Лавки, SanBonsai, Mivimex, Kühne, Lee Kum Kee, Mr. Ho, Yamasa, Katana, Blue Dragon, Ottogi, CJ Beksul, Amoy, Костровок</strong>.',
-                    '<strong>Heinz, Махеевъ, Astoria, Чим-Чим, Кухмастер, Midori, Otafuku, Santa Maria, Маркет Перекрёсток</strong>.'
+                    'Переключи тумблер на <strong>«Домашний» (1 мин)</strong> из обычного соевого «Самокат».',
+                    'Из покупных чистых в РФ: <strong>Pearl River Bridge «Терияки для глазировки»</strong> (Ozon, WB, Korshop) или <strong>Takemura</strong> (сверяй партию).'
                   ]
                 }
               ]
@@ -1355,8 +1353,8 @@
                 let sauceLine = '';
                 if (sauce === 'thick') {
                   sauceLine = portion === 400
-                    ? 'Отмерь 5 ст. л. соуса в кружку.'
-                    : 'Отмерь 10 ст. л. соуса в кружку.';
+                    ? 'Смешай в кружке 100 г «Самоката» и 1 ст. л. воды.'
+                    : 'Смешай в кружке 200 г «Самоката» и 2 ст. л. воды.';
                 } else if (sauce === 'thin') {
                   sauceLine = 'Размешай крахмал в холодной воде, влей соус.';
                 } else {
@@ -1435,12 +1433,12 @@
               getTimerSeconds: () => 120,
               getActions: (_portion, sauce) => {
                 const pourLine = sauce === 'thick'
-                  ? 'Влей соус, аккуратно перемешай на среднем огне.'
+                  ? 'Убавь газ до слабого-среднего, влей «Самокат» с водой.'
                   : sauce === 'thin'
                     ? 'Взболтай соус с крахмалом и влей внутрь.'
                     : 'Ещё раз перемешай кружку и влей соус.';
                 const finishLine = sauce === 'thick'
-                  ? 'Прогрей 2 минуты до зеркального глянца.'
+                  ? 'Помешивай 1,5–2 мин до глянца (сахар не перегрей!).'
                   : 'Помешивай 2 минуты, пока соус не загустеет.';
                 return [
                   'Верни всю курицу с соком к овощам.',
