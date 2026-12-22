@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cookbook-v6';
+const CACHE_NAME = 'cookbook-v7';
 
 const PRECACHE_ASSETS = [
   './',
@@ -17,7 +17,7 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -41,19 +41,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML pages so GitHub Pages updates appear immediately
+  // Network-first for HTML pages so GitHub Pages updates appear immediately.
+  // On a weak network the saved copy opens after 3 seconds.
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((m) => m || caches.match('./index.html')))
-    );
+    const saved = () => caches.match(req).then((m) => m || caches.match('./index.html'));
+    const network = fetch(req).then((res) => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+      }
+      return res;
+    });
+    const timeout = new Promise((resolve) => setTimeout(resolve, 3000))
+      .then(saved)
+      .then((m) => m || network);
+    event.respondWith(Promise.race([network, timeout]).catch(saved));
     return;
   }
 
